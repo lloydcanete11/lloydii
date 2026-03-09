@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MareVoice — Your City. Your Stories.</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --ink: #0E0E0E; --paper: #F5F0E8; --offwhite: #FAF7F2;
+      --red: #C8102E; --gold: #D4A017; --steel: #4A5568;
+      --mist: #E8E2D9; --pale: #F0EBE1;
+    }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'IBM Plex Sans', sans-serif; background: var(--paper); color: var(--ink); overflow-x: hidden; cursor: none; }
+
+    .cursor { width: 12px; height: 12px; background: var(--red); border-radius: 50%; position: fixed; top: 0; left: 0; pointer-events: none; z-index: 99999; transform: translate(-50%,-50%); transition: width .2s, height .2s, background .2s; }
+    .cursor.big { width: 36px; height: 36px; background: rgba(200,16,46,.18); }
+
+    /* TICKER */
+    .ticker { background: var(--red); color: #fff; font-size: .78rem; font-weight: 600; padding: .45rem 0; overflow: hidden; white-space: nowrap; letter-spacing: .3px; }
+    .ticker-inner { display: inline-block; animation: ticker 30s linear infinite; }
+    @keyframes ticker { from { transform: translateX(100vw); } to { transform: translateX(-100%); } }
+    .ticker-dot { color: var(--gold); margin: 0 1.5rem; }
+
+    /* NAV */
+    nav { background: var(--ink); padding: 0 5%; display: flex; align-items: center; justify-content: space-between; height: 64px; position: sticky; top: 0; z-index: 300; border-bottom: 3px solid var(--red); }
+    .nav-logo { font-family: 'Bebas Neue', sans-serif; font-size: 2rem; letter-spacing: 2px; color: #fff; cursor: none; }
+    .nav-logo span { color: var(--red); }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a { text-decoration: none; color: rgba(255,255,255,.65); font-size: .82rem; font-weight: 500; letter-spacing: .5px; text-transform: uppercase; transition: color .2s; }
+    .nav-links a:hover { color: var(--gold); }
+
+    /* MASTHEAD */
+    .masthead { background: var(--ink); color: var(--paper); padding: 3.5rem 5% 2rem; position: relative; overflow: hidden; }
+    .masthead::before { content: 'NEWS'; position: absolute; right: -2%; top: 50%; transform: translateY(-50%); font-family: 'Bebas Neue', sans-serif; font-size: 22vw; color: rgba(255,255,255,.03); line-height: 1; pointer-events: none; letter-spacing: -4px; }
+    .masthead-top { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 1.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid rgba(255,255,255,.12); }
+    .masthead-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(4rem,10vw,9rem); line-height: .9; letter-spacing: 3px; }
+    .masthead-title span { color: var(--red); }
+    .masthead-meta { text-align: right; }
+    .masthead-date { font-size: .78rem; color: rgba(255,255,255,.5); margin-bottom: .3rem; }
+    .masthead-tagline { font-family: 'Libre Baskerville', serif; font-size: 1rem; font-style: italic; color: var(--gold); }
+    .masthead-cats { display: flex; gap: 0; list-style: none; border-top: 1px solid rgba(255,255,255,.12); padding-top: 1.2rem; flex-wrap: wrap; gap: .3rem; }
+    .masthead-cats li a { text-decoration: none; color: rgba(255,255,255,.6); font-size: .78rem; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; padding: .3rem 1.2rem .3rem 0; margin-right: 1.2rem; border-right: 1px solid rgba(255,255,255,.15); transition: color .2s; }
+    .masthead-cats li:last-child a { border-right: none; }
+    .masthead-cats li a:hover { color: var(--gold); }
+    .masthead-cats li a.active { color: var(--red); }
+
+    /* HERO GRID */
+    .hero-grid { display: grid; grid-template-columns: 3fr 1.2fr; gap: 0; border-bottom: 3px solid var(--ink); }
+    .hero-main { grid-row: 1/3; border-right: 2px solid var(--ink); padding: 2.5rem; background: var(--offwhite); position: relative; overflow: hidden; }
+    .hero-main:hover .story-overlay { opacity: 1; }
+    .story-overlay { position: absolute; inset: 0; background: linear-gradient(to top,rgba(14,14,14,.7) 0%,transparent 50%); opacity: 0; transition: opacity .4s; pointer-events: none; }
+    .hero-eyebrow { display: inline-flex; align-items: center; gap: .5rem; background: var(--red); color: #fff; font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; padding: .25rem .7rem; margin-bottom: 1.2rem; }
+    .hero-eyebrow .dot { width: 6px; height: 6px; background: #fff; border-radius: 50%; animation: blink 1.5s infinite; }
+    @keyframes blink { 0%,100%{opacity:1}50%{opacity:0} }
+    .hero-headline { font-family: 'Libre Baskerville', serif; font-size: clamp(1.8rem,3.5vw,3.2rem); line-height: 1.15; font-weight: 700; margin-bottom: 1rem; letter-spacing: -.3px; }
+    .hero-deck { font-size: 1rem; line-height: 1.7; color: var(--steel); max-width: 640px; margin-bottom: 1.5rem; }
+    .byline { display: flex; align-items: center; gap: .7rem; font-size: .78rem; color: var(--steel); }
+    .byline-avatar { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg,var(--gold),var(--red)); display: flex; align-items: center; justify-content: center; font-size: .85rem; }
+    .byline strong { color: var(--ink); }
+    .hero-illustration { height: 260px; background: linear-gradient(135deg,#1a1a2e,#16213e,#0f3460); margin: 1.5rem 0 0; display: flex; align-items: center; justify-content: center; font-size: 5rem; border-radius: 2px; position: relative; overflow: hidden; }
+    .hero-illustration::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(255,255,255,.03) 2px,rgba(255,255,255,.03) 4px); }
+
+    .hero-side { display: flex; flex-direction: column; }
+    .side-story { padding: 1.5rem; border-bottom: 2px solid var(--ink); background: var(--offwhite); flex: 1; transition: background .2s; }
+    .side-story:last-child { border-bottom: none; }
+    .side-cat { font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--red); margin-bottom: .6rem; }
+    .side-headline { font-family: 'Libre Baskerville', serif; font-size: 1.05rem; line-height: 1.35; font-weight: 700; margin-bottom: .6rem; }
+    .side-time { font-size: .72rem; color: var(--steel); }
+
+    /* CLICKABLE */
+    .clickable { cursor: none !important; position: relative; }
+    .clickable:hover { background: var(--pale) !important; }
+    .hero-main.clickable:hover { background: var(--offwhite) !important; }
+    .read-hint { display: inline-flex; align-items: center; gap: .4rem; margin-top: .8rem; font-size: .78rem; font-weight: 700; color: var(--red); text-transform: uppercase; letter-spacing: .5px; transition: gap .2s; }
+    .read-hint::after { content: '→'; }
+    .clickable:hover .read-hint { gap: .7rem; }
+
+    /* SECTION DIVIDER */
+    .sec-divider { display: flex; align-items: center; gap: 1rem; padding: 2rem 5% .5rem; }
+    .sec-divider-label { font-family: 'Bebas Neue', sans-serif; font-size: 1.6rem; letter-spacing: 2px; white-space: nowrap; }
+    .sec-divider-line { flex: 1; height: 2px; background: var(--ink); }
+    .sec-divider-sub { font-size: .75rem; color: var(--steel); text-transform: uppercase; letter-spacing: .8px; white-space: nowrap; }
+
+    /* NEWS GRID */
+    .news-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 0; padding: 0 5%; border-top: 2px solid var(--ink); border-left: 2px solid var(--ink); }
+    .news-card { border-right: 2px solid var(--ink); border-bottom: 2px solid var(--ink); padding: 1.8rem; background: var(--offwhite); transition: background .2s; }
+    .news-card:hover { background: var(--pale); }
+    .card-cat { font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: .7rem; }
+    .cat-red { color: var(--red); } .cat-gold { color: #8a6800; } .cat-steel { color: var(--steel); }
+    .card-headline { font-family: 'Libre Baskerville', serif; font-size: 1.15rem; line-height: 1.35; font-weight: 700; margin-bottom: .7rem; }
+    .card-summary { font-size: .86rem; line-height: 1.65; color: var(--steel); margin-bottom: 1rem; }
+    .card-img { width: 100%; height: 140px; border-radius: 1px; margin-bottom: 1rem; display: flex; align-items: center; justify-content: center; font-size: 3rem; }
+    .card-footer { display: flex; justify-content: space-between; align-items: center; padding-top: .9rem; border-top: 1px solid var(--mist); }
+    .card-byline { font-size: .75rem; color: var(--steel); }
+    .card-time { font-size: .72rem; color: var(--steel); font-style: italic; }
+
+    /* FEATURE STRIP */
+    .feature-strip { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 0; padding: 0 5%; border-top: 2px solid var(--ink); border-left: 2px solid var(--ink); }
+    .feature-col { border-right: 2px solid var(--ink); border-bottom: 2px solid var(--ink); padding: 1.8rem; background: var(--offwhite); }
+    .feature-col.dark { background: var(--ink); color: var(--paper); }
+    .feature-col.dark .card-summary { color: rgba(245,240,232,.65); }
+    .feature-col.dark .card-footer { border-color: rgba(255,255,255,.1); }
+    .feature-col.dark .card-byline, .feature-col.dark .card-time { color: rgba(245,240,232,.5); }
+    blockquote { font-family: 'Libre Baskerville', serif; font-size: 1.3rem; font-style: italic; line-height: 1.5; margin-bottom: 1rem; }
+
+    /* REPORTERS */
+    .reporters-section { background: var(--ink); color: var(--paper); padding: 4rem 5%; }
+    .reporters-section .sec-divider-label { color: var(--paper); }
+    .reporters-section .sec-divider-line { background: rgba(255,255,255,.2); }
+    .reporters-section .sec-divider-sub { color: rgba(255,255,255,.4); }
+    .reporters-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(200px,1fr)); gap: 1.5rem; margin-top: 2.5rem; }
+    .reporter-card { border: 1px solid rgba(255,255,255,.1); padding: 1.5rem; text-align: center; transition: border-color .3s,transform .3s; }
+    .reporter-card:hover { border-color: var(--red); transform: translateY(-4px); }
+    .reporter-avatar { width: 64px; height: 64px; border-radius: 50%; background: linear-gradient(135deg,var(--red),var(--gold)); margin: 0 auto 1rem; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; }
+    .reporter-name { font-weight: 700; font-size: .95rem; margin-bottom: .2rem; }
+    .reporter-beat { font-size: .75rem; color: rgba(255,255,255,.5); text-transform: uppercase; letter-spacing: .5px; margin-bottom: .8rem; }
+    .reporter-stories { font-size: .8rem; color: var(--gold); font-style: italic; }
+
+    /* TIP */
+    .tip-section { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border-top: 3px solid var(--red); }
+    .tip-info { background: var(--red); color: #fff; padding: 4rem 5%; }
+    .tip-info h2 { font-family: 'Bebas Neue', sans-serif; font-size: clamp(2.5rem,5vw,4rem); letter-spacing: 2px; line-height: .95; margin-bottom: 1.2rem; }
+    .tip-info p { font-size: 1rem; line-height: 1.7; color: rgba(255,255,255,.85); margin-bottom: 2rem; }
+    .tip-feature { display: flex; gap: .8rem; align-items: flex-start; margin-bottom: 1rem; }
+    .tip-icon { font-size: 1.3rem; flex-shrink: 0; }
+    .tip-text { font-size: .88rem; color: rgba(255,255,255,.8); line-height: 1.5; }
+    .tip-form { background: var(--offwhite); padding: 4rem 5%; display: flex; flex-direction: column; gap: 1.2rem; }
+    .tip-form h3 { font-family: 'Libre Baskerville', serif; font-size: 1.5rem; font-weight: 700; margin-bottom: .3rem; }
+    .tip-form p { font-size: .88rem; color: var(--steel); margin-bottom: .5rem; }
+    .form-group { display: flex; flex-direction: column; gap: .4rem; }
+    .form-group label { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--steel); }
+    .form-group input, .form-group textarea, .form-group select { background: var(--paper); border: 2px solid var(--mist); padding: .75rem 1rem; font-family: 'IBM Plex Sans', sans-serif; font-size: .9rem; color: var(--ink); outline: none; transition: border-color .2s; border-radius: 2px; }
+    .form-group input:focus, .form-group textarea:focus, .form-group select:focus { border-color: var(--red); }
+    .form-group textarea { resize: vertical; min-height: 100px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .submit-btn { background: var(--ink); color: var(--paper); border: none; padding: 1rem 2rem; font-family: 'Bebas Neue', sans-serif; font-size: 1.2rem; letter-spacing: 2px; cursor: none; transition: background .2s; align-self: flex-start; }
+    .submit-btn:hover { background: var(--red); }
+
+    /* ── FORM VALIDATION ── */
+    .req { color: var(--red); font-size: .85em; }
+    .field-error {
+      display: none; align-items: center; gap: .3rem;
+      font-size: .78rem; color: var(--red); font-weight: 600;
+      margin-top: .3rem; animation: shakeIn .3s ease;
+    }
+    .field-error.show { display: flex; }
+    @keyframes shakeIn {
+      0%   { transform: translateX(0); }
+      20%  { transform: translateX(-6px); }
+      40%  { transform: translateX(6px); }
+      60%  { transform: translateX(-4px); }
+      80%  { transform: translateX(4px); }
+      100% { transform: translateX(0); }
+    }
+    .form-group input.invalid,
+    .form-group textarea.invalid,
+    .form-group select.invalid {
+      border-color: var(--red) !important;
+      background: rgba(200,16,46,.04) !important;
+    }
+    .form-group input.valid,
+    .form-group textarea.valid,
+    .form-group select.valid {
+      border-color: #3a9a3a !important;
+    }
+    .form-error-banner {
+      display: none;
+      background: rgba(200,16,46,.1);
+      border: 2px solid var(--red);
+      color: var(--red);
+      padding: .85rem 1.2rem;
+      font-size: .88rem; font-weight: 600;
+      border-radius: 2px;
+      animation: shakeIn .35s ease;
+    }
+    .form-error-banner.show { display: block; }
+
+    /* Success toast */
+    .tip-toast {
+      display: none;
+      align-items: flex-start; gap: 1rem;
+      background: #1a4a1a; color: #d4f0d4;
+      border-left: 4px solid #3a9a3a;
+      padding: 1.2rem 1.4rem;
+      border-radius: 2px;
+      animation: fadeUp .4s ease;
+    }
+    .tip-toast.show { display: flex; }
+    .tip-toast-icon { font-size: 1.4rem; flex-shrink: 0; }
+    .tip-toast strong { display: block; font-size: 1rem; margin-bottom: .2rem; color: #7dcc7d; }
+    .tip-toast p { font-size: .85rem; color: rgba(212,240,212,.8); margin: 0; }
+    @keyframes fadeUp { from { opacity:0; transform: translateY(10px); } to { opacity:1; transform:translateY(0); } }
+
+    /* NEWSLETTER */
+    .newsletter { background: var(--gold); color: var(--ink); padding: 3.5rem 5%; display: flex; align-items: center; justify-content: space-between; gap: 3rem; flex-wrap: wrap; }
+    .newsletter-text h2 { font-family: 'Bebas Neue', sans-serif; font-size: 2.5rem; letter-spacing: 2px; line-height: 1; }
+    .newsletter-text p { font-size: .9rem; margin-top: .4rem; opacity: .8; }
+    .newsletter-form { display: flex; gap: 0; }
+    .newsletter-form input { padding: .85rem 1.2rem; border: 2px solid var(--ink); border-right: none; font-family: 'IBM Plex Sans', sans-serif; font-size: .9rem; outline: none; background: rgba(255,255,255,.5); min-width: 280px; }
+    .newsletter-form button { background: var(--ink); color: #fff; border: 2px solid var(--ink); padding: .85rem 1.8rem; font-family: 'Bebas Neue', sans-serif; font-size: 1.1rem; letter-spacing: 1.5px; cursor: none; transition: background .2s; }
+    .newsletter-form button:hover { background: var(--red); border-color: var(--red); }
+
+    /* STATS */
+    .stats-bar { background: var(--ink); color: var(--paper); display: grid; grid-template-columns: repeat(4,1fr); border-top: 3px solid var(--red); }
+    .stat-item { padding: 2rem; border-right: 1px solid rgba(255,255,255,.1); text-align: center; }
+    .stat-item:last-child { border-right: none; }
+    .stat-big { font-family: 'Bebas Neue', sans-serif; font-size: 3rem; letter-spacing: 1px; color: var(--red); line-height: 1; }
+    .stat-lbl { font-size: .75rem; color: rgba(255,255,255,.5); margin-top: .4rem; text-transform: uppercase; letter-spacing: .5px; }
+
+    /* FOOTER */
+    footer { background: #000; color: rgba(255,255,255,.5); padding: 3rem 5% 1.5rem; }
+    .footer-top { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 3rem; padding-bottom: 2rem; border-bottom: 1px solid rgba(255,255,255,.1); }
+    .footer-logo-text { font-family: 'Bebas Neue', sans-serif; font-size: 2.5rem; letter-spacing: 3px; color: #fff; margin-bottom: .6rem; }
+    .footer-logo-text span { color: var(--red); }
+    .footer-desc { font-size: .85rem; line-height: 1.7; max-width: 260px; }
+    .footer-col h4 { color: #fff; font-size: .75rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 1rem; font-weight: 700; }
+    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: .5rem; }
+    .footer-col ul a { text-decoration: none; color: rgba(255,255,255,.5); font-size: .83rem; transition: color .2s; }
+    .footer-col ul a:hover { color: var(--gold); }
+    .footer-bottom { display: flex; justify-content: space-between; align-items: center; padding-top: 1.5rem; font-size: .78rem; flex-wrap: wrap; gap: .5rem; }
+
+    /* SCROLL REVEAL */
+    .reveal { opacity: 0; transform: translateY(24px); transition: opacity .7s ease,transform .7s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* ════════════════════════════════
+       ARTICLE MODAL
+    ════════════════════════════════ */
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 1000;
+      background: rgba(14,14,14,.88);
+      backdrop-filter: blur(6px);
+      display: flex; align-items: flex-start; justify-content: center;
+      padding: 2.5rem 1rem 3rem;
+      opacity: 0; pointer-events: none;
+      transition: opacity .35s ease;
+      overflow-y: auto;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+
+    .modal {
+      background: var(--offwhite);
+      width: 100%; max-width: 800px;
+      position: relative;
+      border-top: 5px solid var(--red);
+      transform: translateY(50px) scale(.97);
+      transition: transform .4s cubic-bezier(.22,1,.36,1);
+      box-shadow: 0 40px 120px rgba(0,0,0,.6);
+    }
+    .modal-overlay.open .modal { transform: translateY(0) scale(1); }
+
+    /* Close button */
+    .modal-close {
+      position: absolute; top: 1rem; right: 1rem; z-index: 10;
+      width: 40px; height: 40px;
+      background: var(--ink); color: #fff; border: none;
+      font-size: 1.1rem; display: flex; align-items: center; justify-content: center;
+      cursor: none; transition: background .2s;
+    }
+    .modal-close:hover { background: var(--red); }
+
+    /* Hero banner */
+    .modal-banner {
+      width: 100%; height: 300px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 7rem; position: relative; overflow: hidden;
+    }
+    .modal-banner::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(255,255,255,.04) 3px,rgba(255,255,255,.04) 6px); }
+    .modal-banner-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(14,14,14,.5) 0%, transparent 60%); }
+
+    /* Body */
+    .modal-body { padding: 2.5rem 3rem; }
+
+    .modal-meta { display: flex; align-items: center; gap: .8rem; margin-bottom: 1rem; flex-wrap: wrap; }
+    .modal-cat-badge { background: var(--red); color: #fff; font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; padding: .25rem .8rem; }
+    .modal-time-text { font-size: .78rem; color: var(--steel); font-style: italic; }
+
+    .modal-headline {
+      font-family: 'Libre Baskerville', serif;
+      font-size: clamp(1.7rem,3vw,2.5rem);
+      font-weight: 700; line-height: 1.2;
+      letter-spacing: -.3px; margin-bottom: 1.2rem;
+    }
+
+    .modal-standfirst {
+      font-size: 1.08rem; line-height: 1.75;
+      color: var(--steel); font-style: italic;
+      border-left: 4px solid var(--red);
+      padding-left: 1.1rem;
+      margin-bottom: 1.8rem;
+    }
+
+    .modal-byline {
+      display: flex; align-items: center; gap: 1rem;
+      padding: 1rem 0; border-top: 1px solid var(--mist); border-bottom: 2px solid var(--ink);
+      margin-bottom: 2rem;
+    }
+    .modal-byline-avatar { width: 46px; height: 46px; border-radius: 50%; background: linear-gradient(135deg,var(--gold),var(--red)); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0; }
+    .modal-author { font-weight: 700; font-size: .95rem; }
+    .modal-beat { font-size: .78rem; color: var(--steel); margin-top: .15rem; }
+
+    /* Article body paragraphs */
+    .modal-article p {
+      font-family: 'Libre Baskerville', serif;
+      font-size: .97rem; line-height: 1.9;
+      color: #1a1a1a; margin-bottom: 1.3rem;
+    }
+    .modal-article p:first-of-type::first-letter {
+      font-size: 3.8rem; font-weight: 700; float: left;
+      line-height: .78; margin: .1em .14em -.05em 0;
+      color: var(--red); font-family: 'Libre Baskerville', serif;
+    }
+
+    .modal-pull-quote {
+      border-top: 3px solid var(--ink); border-bottom: 3px solid var(--ink);
+      margin: 2rem 0; padding: 1.3rem 0;
+      font-family: 'Libre Baskerville', serif;
+      font-size: 1.3rem; font-style: italic; line-height: 1.5; color: var(--ink);
+    }
+
+    /* Tags */
+    .modal-tags { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: 2rem; padding-top: 1.2rem; border-top: 1px solid var(--mist); }
+    .modal-tag { background: var(--mist); color: var(--steel); font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; padding: .3rem .8rem; }
+
+    /* Share row */
+    .modal-share { display: flex; align-items: center; gap: .8rem; margin-top: 1.5rem; flex-wrap: wrap; }
+    .modal-share-label { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--steel); }
+    .share-btn { padding: .4rem 1.1rem; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; border: 2px solid var(--ink); background: transparent; cursor: none; transition: all .2s; font-family: 'IBM Plex Sans', sans-serif; color: var(--ink); }
+    .share-btn:hover { background: var(--ink); color: #fff; }
+
+    /* Related */
+    .modal-related { background: var(--paper); padding: 2rem 3rem; border-top: 2px solid var(--ink); }
+    .modal-related h4 { font-family: 'Bebas Neue', sans-serif; font-size: 1.3rem; letter-spacing: 2px; margin-bottom: 1rem; }
+    .related-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1rem; }
+    .related-item { cursor: none; padding: .9rem; border: 1px solid var(--mist); transition: border-color .2s, background .2s; }
+    .related-item:hover { border-color: var(--red); background: var(--offwhite); }
+    .related-cat { font-size: .65rem; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--red); margin-bottom: .4rem; }
+    .related-title { font-family: 'Libre Baskerville', serif; font-size: .88rem; font-weight: 700; line-height: 1.3; }
+
+    /* RESPONSIVE */
+    @media (max-width: 960px) {
+      .hero-grid { grid-template-columns: 1fr; }
+      .hero-main { grid-row: auto; border-right: none; border-bottom: 2px solid var(--ink); }
+      .hero-side { flex-direction: row; }
+      .side-story { border-right: 2px solid var(--ink); border-bottom: none; }
+      .news-grid { grid-template-columns: 1fr 1fr; }
+      .feature-strip { grid-template-columns: 1fr; }
+      .tip-section { grid-template-columns: 1fr; }
+      .footer-top { grid-template-columns: 1fr 1fr; }
+      .stats-bar { grid-template-columns: 1fr 1fr; }
+      .related-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .nav-links { display: none; }
+      .news-grid { grid-template-columns: 1fr; padding: 0 4%; }
+      .hero-side { flex-direction: column; }
+      .side-story { border-right: none; border-bottom: 2px solid var(--ink); }
+      .newsletter-form { flex-direction: column; }
+      .newsletter-form input { min-width: 0; border-right: 2px solid var(--ink); border-bottom: none; }
+      .footer-top { grid-template-columns: 1fr; }
+      .stats-bar { grid-template-columns: 1fr 1fr; }
+      .masthead-title { font-size: 4rem; }
+      .form-row { grid-template-columns: 1fr; }
+      .modal-body { padding: 1.5rem; }
+      .modal-related { padding: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+
+<!-- ══════════ ARTICLE MODAL ══════════ -->
+<div class="modal-overlay" id="articleModal" role="dialog" aria-modal="true">
+  <div class="modal" id="modalBox">
+    <button class="modal-close" id="modalClose" title="Close article">✕</button>
+    <div class="modal-banner" id="mBanner"></div>
+    <div class="modal-body">
+      <div class="modal-meta">
+        <span class="modal-cat-badge" id="mCat"></span>
+        <span class="modal-time-text" id="mTime"></span>
+      </div>
+      <h1 class="modal-headline" id="mHeadline"></h1>
+      <p class="modal-standfirst" id="mDeck"></p>
+      <div class="modal-byline">
+        <div class="modal-byline-avatar" id="mAvatar"></div>
+        <div>
+          <div class="modal-author" id="mAuthor"></div>
+          <div class="modal-beat" id="mBeat"></div>
+        </div>
+      </div>
+      <div class="modal-article" id="mBody"></div>
+      <div class="modal-tags" id="mTags"></div>
+      <div class="modal-share">
+        <span class="modal-share-label">Share:</span>
+        <button class="share-btn" onclick="navigator.clipboard.writeText(window.location.href).then(()=>alert('Link copied!'))">📋 Copy Link</button>
+        <button class="share-btn">📘 Facebook</button>
+        <button class="share-btn">🐦 Twitter / X</button>
+      </div>
+    </div>
+    <div class="modal-related">
+      <h4>Related Stories</h4>
+      <div class="related-grid" id="mRelated"></div>
+    </div>
+  </div>
+</div>
+
+<!-- TICKER -->
+<div class="ticker">
+  <span class="ticker-inner">
+    <strong>BREAKING:</strong> City council approves new public transport route along Colon Street
+    <span class="ticker-dot">◆</span>
+    Water interruption scheduled this Thursday in Lahug, Cebu City
+    <span class="ticker-dot">◆</span>
+    Local barangay wins national cleanliness award for third year running
+    <span class="ticker-dot">◆</span>
+    New public market opening in Mandaue — 200 stalls available for local vendors
+    <span class="ticker-dot">◆</span>
+    University of Cebu students sweep regional science olympiad
+    <span class="ticker-dot">◆</span>
+    BREAKING: City council approves new public transport route along Colon Street
+    <span class="ticker-dot">◆</span>
+    Water interruption scheduled this Thursday in Lahug
+  </span>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Mare<span>Voice</span></div>
+  <ul class="nav-links">
+    <li><a href="#news">Local News</a></li>
+    <li><a href="#reporters">Reporters</a></li>
+    <li><a href="#tip">Submit a Tip</a></li>
+  </ul>
+</nav>
+
+<!-- MASTHEAD -->
+<div class="masthead">
+  <div class="masthead-top">
+    <div class="masthead-title">Mare<span>Voice</span></div>
+    <div class="masthead-meta">
+      <div class="masthead-date" id="today-date"></div>
+      <div class="masthead-tagline">Tingintingin sa paligid madaming Mare-voice</div>
+    </div>
+  </div>
+  <ul class="masthead-cats">
+    <li><a href="#" class="active">All</a></li>
+    <li><a href="#">Government</a></li>
+    <li><a href="#">Crime & Safety</a></li>
+    <li><a href="#">Education</a></li>
+    <li><a href="#">Business</a></li>
+    <li><a href="#">Environment</a></li>
+    <li><a href="#">Health</a></li>
+    <li><a href="#">Culture</a></li>
+  </ul>
+</div>
+
+<!-- HERO GRID -->
+<div class="hero-grid">
+  <div class="hero-main clickable" data-id="0">
+    <div class="story-overlay"></div>
+    <div class="hero-eyebrow"><div class="dot"></div> Breaking News</div>
+    <h1 class="hero-headline">City Council Votes to Reroute Public Transport — Thousands of Commuters Affected</h1>
+    <p class="hero-deck">In a landmark 8–4 vote Thursday evening, the Cebu City Council approved a sweeping overhaul of bus and jeepney routes, redirecting major lines away from Colon Street to ease congestion.</p>
+    <div class="byline">
+      <div class="byline-avatar">👩</div>
+      <span>By <strong>Aling Tisay</strong> · City Affairs Correspondent · <em>2 hours ago</em></span>
+    </div>
+    <div class="read-hint">Read Full Story</div>
+    <div class="hero-illustration">🏛️</div>
+  </div>
+  <div class="hero-side">
+    <div class="side-story clickable" data-id="1">
+      <div class="side-cat">🔥 Trending</div>
+      <div class="side-headline">Flooding Hits Three Barangays After Heavy Rainfall — Relief Operations Underway</div>
+      <div class="side-time">⏱ 45 minutes ago</div>
+      <div class="read-hint">Read more</div>
+    </div>
+    <div class="side-story clickable" data-id="2">
+      <div class="side-cat">📚 Education</div>
+      <div class="side-headline">DepEd Cebu Unveils New Digital Classrooms for 12 Public Schools</div>
+      <div class="side-time">⏱ 3 hours ago</div>
+      <div class="read-hint">Read more</div>
+    </div>
+    <div class="side-story clickable" data-id="3">
+      <div class="side-cat">💼 Business</div>
+      <div class="side-headline">Local Tech Startup Raises ₱22M Seed Round, Plans to Hire 80 Locals</div>
+      <div class="side-time">⏱ 5 hours ago</div>
+      <div class="read-hint">Read more</div>
+    </div>
+    <div class="side-story clickable" data-id="4">
+      <div class="side-cat">🌿 Environment</div>
+      <div class="side-headline">Cebu Mountain Reforestation Drive Plants 10,000 Native Trees This Weekend</div>
+      <div class="side-time">⏱ 7 hours ago</div>
+      <div class="read-hint">Read more</div>
+    </div>
+  </div>
+</div>
+
+<!-- NEWS SECTION -->
+<div class="sec-divider reveal" id="news">
+  <div class="sec-divider-label">Latest Stories</div>
+  <div class="sec-divider-line"></div>
+  <div class="sec-divider-sub">Updated Every Hour</div>
+</div>
+
+<div class="news-grid">
+  <div class="news-card reveal clickable" data-id="5">
+    <div class="card-img" style="background:linear-gradient(135deg,#1e3a5f,#2d6a9f);">🚓</div>
+    <div class="card-cat cat-red">Crime & Safety</div>
+    <h3 class="card-headline">New CCTV Network to Cover 200 Barangay Streets by Year-End</h3>
+    <p class="card-summary">The city's safety office signed a contract Monday to deploy 1,500 cameras across high-risk zones, with live feeds monitored around the clock at a new command center.</p>
+    <div class="card-footer"><div class="card-byline">By Tiyo Undong</div><div class="card-time">6 hrs ago</div></div>
+    <div class="read-hint">Read Full Story</div>
+  </div>
+  <div class="news-card reveal clickable" data-id="6">
+    <div class="card-img" style="background:linear-gradient(135deg,#2d5a27,#4a8c3f);">🌿</div>
+    <div class="card-cat cat-gold">Environment</div>
+    <h3 class="card-headline">Toxic Algae Bloom Closes Popular Beach — DOH Issues Health Warning</h3>
+    <p class="card-summary">Authorities have cordoned off a 3km stretch of coastline after water samples revealed dangerous levels of harmful algae. Residents are urged to avoid contact with seawater until further notice.</p>
+    <div class="card-footer"><div class="card-byline">By Joyish</div><div class="card-time">8 hrs ago</div></div>
+    <div class="read-hint">Read Full Story</div>
+  </div>
+  <div class="news-card reveal clickable" data-id="7">
+    <div class="card-img" style="background:linear-gradient(135deg,#5f2d2d,#9f4040);">🏥</div>
+    <div class="card-cat cat-red">Health</div>
+    <h3 class="card-headline">Free Medical Missions This Weekend at 5 Public Schools Across the City</h3>
+    <p class="card-summary">Volunteer doctors and nurses will provide consultations, vaccinations, and basic medicines to underserved communities. Registration opens at 6 AM on Saturday.</p>
+    <div class="card-footer"><div class="card-byline">By Dr. Marco Uyap</div><div class="card-time">10 hrs ago</div></div>
+    <div class="read-hint">Read Full Story</div>
+  </div>
+  <div class="news-card reveal clickable" data-id="8">
+    <div class="card-img" style="background:linear-gradient(135deg,#1a1a4e,#2e2e8f);">🎓</div>
+    <div class="card-cat cat-steel">Education</div>
+    <h3 class="card-headline">University of Cebu Students Win Gold at National Robotics Championship</h3>
+    <p class="card-summary">A team of five engineering students beat 78 competing teams with an autonomous disaster-response robot that can navigate rubble and deliver aid packages to trapped survivors.</p>
+    <div class="card-footer"><div class="card-byline">By Bealisong</div><div class="card-time">Yesterday</div></div>
+    <div class="read-hint">Read Full Story</div>
+  </div>
+  <div class="news-card reveal clickable" data-id="9">
+    <div class="card-img" style="background:linear-gradient(135deg,#4e3a1a,#8f6a2e);">🏗️</div>
+    <div class="card-cat cat-gold">Infrastructure</div>
+    <h3 class="card-headline">P1.2 Billion Bridge Project to Finally Begin After 4-Year Delay</h3>
+    <p class="card-summary">Ground-breaking is set for April 15 after years of budget disputes. The bridge will connect two districts, cutting travel time from 45 minutes to under 10 for residents.</p>
+    <div class="card-footer"><div class="card-byline">By Ace</div><div class="card-time">Yesterday</div></div>
+    <div class="read-hint">Read Full Story</div>
+  </div>
+  <div class="news-card reveal clickable" data-id="10">
+    <div class="card-img" style="background:linear-gradient(135deg,#2d1f4e,#5a3d8f);">🎭</div>
+    <div class="card-cat cat-steel">Culture</div>
+    <h3 class="card-headline">Sinulog Festival Pre-Events Announced — Street Dancing Starts Early This Year</h3>
+    <p class="card-summary">Organizers have moved the pre-festival street performances three weeks earlier, hoping to attract more regional participants and give visitors a longer window to experience the festivities.</p>
+    <div class="card-footer"><div class="card-byline">By Bealisong</div><div class="card-time">2 days ago</div></div>
+    <div class="read-hint">Read Full Story</div>
+  </div>
+</div>
+
+<!-- FEATURE STRIP -->
+<div class="feature-strip">
+  <div class="feature-col dark reveal clickable" data-id="11">
+    <blockquote>"Local journalism isn't dying — it's transforming. The question is whether our communities will invest in the reporters who know their streets by name."</blockquote>
+    <p class="card-summary">As national media consolidates, the void left in city halls, school boards, and community centers grows wider. MareVoice exists to fill that gap — not with algorithms, but with reporters who attend every meeting.</p>
+    <div class="card-footer"><div class="card-byline">— Dante Mercado, Editor-in-Chief</div><div class="card-time">March 9, 2026</div></div>
+    <div class="read-hint" style="color:var(--gold);">Read Full Column</div>
+  </div>
+  <div class="feature-col reveal clickable" data-id="12">
+    <div class="card-cat cat-red">Analysis</div>
+    <h3 class="card-headline">The Transport Vote: What It Really Means for the Urban Poor</h3>
+    <p class="card-summary">Behind the numbers of the council vote lies a deeper story about who benefits and who is left scrambling. A data-driven look at route changes and income inequality.</p>
+    <div class="card-footer"><div class="card-byline">By Prof. Elena Cruz</div><div class="card-time">Today</div></div>
+    <div class="read-hint">Read Full Analysis</div>
+  </div>
+  <div class="feature-col reveal clickable" data-id="13">
+    <div class="card-cat cat-gold">Community Voice</div>
+    <h3 class="card-headline">Open Letter: Our Barangay Deserves More Than Seasonal Attention</h3>
+    <p class="card-summary">A resident writes about infrastructure that crumbles between election seasons — and why local accountability journalism is the community's best defense.</p>
+    <div class="card-footer"><div class="card-byline">Submitted by: Nena Bautista</div><div class="card-time">Yesterday</div></div>
+    <div class="read-hint">Read Full Letter</div>
+  </div>
+</div>
+
+<!-- REPORTERS -->
+<div class="reporters-section" id="reporters">
+  <div class="sec-divider reveal">
+    <div class="sec-divider-label">Our Reporters</div>
+    <div class="sec-divider-line"></div>
+    <div class="sec-divider-sub">On the Ground, Every Day</div>
+  </div>
+  <div class="reporters-grid">
+    <div class="reporter-card reveal"><div class="reporter-avatar">👩</div><div class="reporter-name">Aling Tisay</div><div class="reporter-beat">City Hall & Politics</div><div class="reporter-stories">142 stories published</div></div>
+    <div class="reporter-card reveal"><div class="reporter-avatar">👨</div><div class="reporter-name">Tiyo Undong</div><div class="reporter-beat">Crime & Safety</div><div class="reporter-stories">98 stories published</div></div>
+    <div class="reporter-card reveal"><div class="reporter-avatar">👩‍💼</div><div class="reporter-name">Joyish</div><div class="reporter-beat">Environment</div><div class="reporter-stories">76 stories published</div></div>
+    <div class="reporter-card reveal"><div class="reporter-avatar">👨‍🏫</div><div class="reporter-name">Ace</div><div class="reporter-beat">Infrastructure</div><div class="reporter-stories">113 stories published</div></div>
+    <div class="reporter-card reveal"><div class="reporter-avatar">👩‍🎤</div><div class="reporter-name">Bealisong</div><div class="reporter-beat">Culture & Arts</div><div class="reporter-stories">65 stories published</div></div>
+    <div class="reporter-card reveal"><div class="reporter-avatar">👨‍⚕️</div><div class="reporter-name">Dr. Marco Uyap</div><div class="reporter-beat">Health & Science</div><div class="reporter-stories">54 stories published</div></div>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="stats-bar reveal">
+  <div class="stat-item"><div class="stat-big">8,200+</div><div class="stat-lbl">Stories Published</div></div>
+  <div class="stat-item"><div class="stat-big">340K</div><div class="stat-lbl">Monthly Readers</div></div>
+  <div class="stat-item"><div class="stat-big">47</div><div class="stat-lbl">Barangays Covered</div></div>
+  <div class="stat-item"><div class="stat-big">12</div><div class="stat-lbl">Full-Time Reporters</div></div>
+</div>
+
+<!-- TIP -->
+<div class="tip-section" id="tip">
+  <div class="tip-info">
+    <h2>Got a<br>Story<br>Tip?</h2>
+    <p>If you've witnessed something the community needs to know about — a government issue, a safety hazard, an injustice — our reporters want to hear from you. All tips are confidential.</p>
+    <div class="tip-feature"><div class="tip-icon">🔒</div><div class="tip-text">Your identity is kept 100% confidential. We never publish names without consent.</div></div>
+    <div class="tip-feature"><div class="tip-icon">⚡</div><div class="tip-text">Our team reviews every submission and follows up within 24 hours.</div></div>
+    <div class="tip-feature"><div class="tip-icon">🗺️</div><div class="tip-text">We cover all 80 barangays across the city and surrounding municipalities.</div></div>
+  </div>
+  <div class="tip-form" id="tipForm">
+    <h3>Submit Your Tip</h3>
+    <p>Fill out the form and our editorial team will review it confidentially.</p>
+
+    <!-- Success Toast -->
+    <div class="tip-toast" id="tipToast">
+      <span class="tip-toast-icon">✅</span>
+      <div>
+        <strong>Tip Submitted!</strong>
+        <p>Thank you. Our team will review it confidentially within 24 hours.</p>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="tipName">Your Name <span class="req">*</span></label>
+        <input type="text" id="tipName" placeholder="Enter your name or 'Anonymous'"/>
+        <span class="field-error" id="tipName-err">⚠ Please enter your name or type "Anonymous".</span>
+      </div>
+      <div class="form-group">
+        <label for="tipContact">Contact <span class="req">*</span></label>
+        <input type="text" id="tipContact" placeholder="Email or phone number"/>
+        <span class="field-error" id="tipContact-err">⚠ Please provide an email or phone number so we can follow up.</span>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="tipCategory">Category <span class="req">*</span></label>
+      <select id="tipCategory">
+        <option value="">— Select a category —</option>
+        <option>Government / Politics</option>
+        <option>Crime & Safety</option>
+        <option>Infrastructure</option>
+        <option>Environment</option>
+        <option>Education</option>
+        <option>Health</option>
+        <option>Business</option>
+        <option>Other</option>
+      </select>
+      <span class="field-error" id="tipCategory-err">⚠ Please select a category for your tip.</span>
+    </div>
+
+    <div class="form-group">
+      <label for="tipLocation">Location / Barangay <span class="req">*</span></label>
+      <input type="text" id="tipLocation" placeholder="Where did this happen?"/>
+      <span class="field-error" id="tipLocation-err">⚠ Please tell us where this happened.</span>
+    </div>
+
+    <div class="form-group">
+      <label for="tipBody">Your Tip <span class="req">*</span></label>
+      <textarea id="tipBody" placeholder="Tell us what you saw, heard, or know. Be as specific as possible — dates, places, names (optional), and what evidence might exist."></textarea>
+      <span class="field-error" id="tipBody-err">⚠ Please describe your tip in at least 20 characters.</span>
+    </div>
+
+    <div class="form-error-banner" id="tipBanner">
+      ❌ Please fill in all required fields before submitting.
+    </div>
+
+    <button class="submit-btn" id="submitTipBtn">Submit Tip →</button>
+  </div>
+</div>
+
+<!-- NEWSLETTER -->
+<div class="newsletter">
+  <div class="newsletter-text">
+    <h2>Daily Briefing.<br>Free. Local. Yours.</h2>
+    <p>Get the 5 biggest local stories delivered to your inbox every morning at 7 AM.</p>
+  </div>
+  <div class="newsletter-form">
+    <input type="email" placeholder="your@email.com"/>
+    <button onclick="alert('You\'re subscribed! See you tomorrow morning.')">Subscribe Free</button>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div>
+      <div class="footer-logo-text">Mare<span>Voice</span></div>
+      <p class="footer-desc">Independent local journalism for the people of Cebu. Founded in 2022 by a team of community reporters committed to accountability, accuracy, and access.</p>
+    </div>
+    <div class="footer-col"><h4>Coverage</h4><ul><li><a href="#">City Government</a></li><li><a href="#">Barangay News</a></li><li><a href="#">Crime Reports</a></li><li><a href="#">Environment</a></li><li><a href="#">Education</a></li></ul></div>
+    <div class="footer-col"><h4>Participate</h4><ul><li><a href="#">Submit a Tip</a></li><li><a href="#">Write for Us</a></li><li><a href="#">Letters to Editor</a></li><li><a href="#">Community Events</a></li></ul></div>
+    <div class="footer-col"><h4>Company</h4><ul><li><a href="#">About Us</a></li><li><a href="#">Our Mission</a></li><li><a href="#">Advertise</a></li><li><a href="#">Ethics Policy</a></li><li><a href="#">Contact</a></li></ul></div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 MareVoice Independent Media Inc. All rights reserved.</span>
+    <span>Committed to factual, fair, and fearless local journalism.</span>
+  </div>
+</footer>
+
+<script>
+// ═══════════════════════════════════════════════════
+//  FULL ARTICLE DATA
+// ═══════════════════════════════════════════════════
+const ARTICLES = [
+  {
+    id: 0,
+    category: "Breaking News",
+    time: "March 9, 2026 · 2 hours ago",
+    headline: "City Council Votes to Reroute Public Transport — Thousands of Commuters Affected",
+    deck: "In a landmark 8–4 vote, the Cebu City Council approved a sweeping overhaul of bus and jeepney routes, redirecting major lines away from Colon Street to ease chronic congestion.",
+    author: "Aling Tisay", beat: "City Affairs Correspondent", avatar: "👩",
+    bg: "linear-gradient(135deg,#1a1a2e,#16213e,#0f3460)", emoji: "🏛️",
+    tags: ["City Council","Public Transport","Cebu City","Commuters","Infrastructure"],
+    body: `
+      <p>The Cebu City Council made history Thursday evening, passing Resolution No. 2026-114 in an 8–4 vote that will fundamentally restructure the city's public transport network for the first time in two decades. The resolution directs the City Transportation Office to implement new bus and jeepney routes that will bypass Colon Street — long considered the city's most congested corridor — and redirect traffic through an expanded network of secondary roads.</p>
+      <div class="modal-pull-quote">"This is not just about traffic. It's about giving our commuters their time back." — Councilor Ramon Espina, principal author of the resolution</div>
+      <p>The sweeping changes will affect an estimated 45,000 daily commuters who currently rely on the Colon corridor. Under the new plan, jeepney routes will be consolidated into 14 primary lines, each with dedicated loading zones in Barangays Parian, Sambag I, and the South Road Properties. Bus rapid transit lanes will be introduced along N. Bacalso Avenue and Ouano Avenue in a pilot phase expected to begin by June.</p>
+      <p>Critics of the plan, led by Councilor Lourdes Tan, raised concerns about the impact on street-level vendors and small businesses that depend on foot traffic generated by jeepney stops. "We are solving one problem and creating three others," Tan said during the deliberations, which stretched past midnight.</p>
+      <p>The City Land Transportation Office has 30 days to publish updated route maps and begin the transition process. Commuters are encouraged to visit the CTO offices at City Hall Annex for route inquiries beginning next Monday. The full route map will also be available on the official Cebu City government website.</p>
+      <p>Transportation advocates cautiously welcomed the move. "This has been needed for 20 years," said urban mobility analyst Ricky Caminero. "The key now is implementation — whether political will survives the inevitable backlash from affected operators."</p>
+    `
+  },
+  {
+    id: 1,
+    category: "Trending",
+    time: "March 9, 2026 · 45 minutes ago",
+    headline: "Flooding Hits Three Barangays After Heavy Rainfall — Relief Operations Underway",
+    deck: "Heavy overnight rains caused flash flooding in Barangays Tejero, Inayawan, and Duljo-Fatima, with water levels reaching knee-high in worst-affected streets.",
+    author: "Tiyo Undong", beat: "Crime & Safety Correspondent", avatar: "👨",
+    bg: "linear-gradient(135deg,#0d2137,#1c3a5c)", emoji: "🌧️",
+    tags: ["Flooding","Cebu City","NDRRMC","Barangay Alert","Relief Operations"],
+    body: `
+      <p>Emergency response teams from the Cebu City Disaster Risk Reduction and Management Office were deployed at 4:30 AM Monday after continuous overnight rainfall caused flash floods in three low-lying barangays. Barangays Tejero, Inayawan, and Duljo-Fatima reported water levels between half a meter and one meter in the most severely affected streets.</p>
+      <div class="modal-pull-quote">"Families are being evacuated to the nearest elementary school. We have food packs ready for 500 families." — CDRRMO Director Engr. Ligaya Solon</div>
+      <p>Approximately 230 families have been temporarily relocated to Duljo-Fatima Elementary School, which has been activated as an emergency evacuation center. The Philippine Atmospheric, Geophysical and Astronomical Services Administration (PAGASA) earlier issued a yellow rainfall advisory for Metro Cebu, forecasting continued moderate to heavy rains through Tuesday afternoon.</p>
+      <p>City engineers have identified a clogged drainage canal near the Tejero public market as a contributing factor to the flooding depth in that barangay. Emergency clearing operations began at 6 AM and are expected to take until late afternoon.</p>
+      <p>Residents in flood-prone areas have been advised to move valuables to higher floors and to avoid wading in floodwaters due to the risk of leptospirosis. The CDRRMO hotline is 032-253-4000 and is active 24 hours a day.</p>
+    `
+  },
+  {
+    id: 2,
+    category: "Education",
+    time: "March 9, 2026 · 3 hours ago",
+    headline: "DepEd Cebu Unveils New Digital Classrooms for 12 Public Schools",
+    deck: "The Department of Education launched its Digital Learning Initiative, installing interactive smart boards, student tablets, and high-speed internet in twelve public schools.",
+    author: "Bealisong", beat: "Culture & Education Reporter", avatar: "👩‍🎤",
+    bg: "linear-gradient(135deg,#1a1a4e,#2e2e8f)", emoji: "🖥️",
+    tags: ["Education","DepEd Cebu","Digital Learning","Public Schools","Technology"],
+    body: `
+      <p>Secretary-level officials from the Department of Education joined Cebu City Mayor Harold Osmeña Monday morning to formally inaugurate 12 newly equipped digital classrooms across the city's public school system. Each classroom received a 75-inch interactive smart board, a set of 40 student tablets loaded with offline curriculum content, and fiber optic internet with speeds up to 100 Mbps.</p>
+      <div class="modal-pull-quote">"No child in a public school should have less access to learning tools than a child in a private school. That gap ends today." — DepEd Cebu City Schools Division Superintendent Dr. Carmelita Dulfo</div>
+      <p>The program, funded through a ₱48-million allocation from the city's Special Education Fund supplemented by private sector donations, targeted schools in underserved barangays including Pasil, Lorega, and Mabolo. Teachers underwent a two-week intensive training program on digital pedagogy before the launch.</p>
+      <p>A second phase covering 20 additional schools is already in planning and is expected to be completed before the school year opening in August 2026. Parents interviewed at the launch expressed optimism, though several raised concerns about long-term maintenance funding once the initial allocation runs out.</p>
+    `
+  },
+  {
+    id: 3,
+    category: "Business",
+    time: "March 9, 2026 · 5 hours ago",
+    headline: "Local Tech Startup Raises ₱22M Seed Round, Plans to Hire 80 Locals",
+    deck: "Cebu-based AgriLink Technologies, which connects smallholder farmers directly with institutional buyers, has closed a ₱22 million seed funding round.",
+    author: "Ace", beat: "Business & Infrastructure Reporter", avatar: "👨‍🏫",
+    bg: "linear-gradient(135deg,#1a3a1a,#2e6b2e)", emoji: "💻",
+    tags: ["Startup","AgriTech","Investment","Cebu Business","Technology"],
+    body: `
+      <p>AgriLink Technologies, a two-year-old startup founded by University of San Carlos alumni, announced Monday the successful close of a ₱22 million seed funding round. The round was led by Archipelago Ventures, a Manila-based early-stage VC firm, with participation from two angel investors from the Cebu Business Club.</p>
+      <div class="modal-pull-quote">"We built this for the farmers of Central Visayas. The funding lets us scale what's already working." — AgriLink CEO Mikael Espiritu, 27</div>
+      <p>AgriLink's platform allows smallholder farmers to list their produce and receive purchase orders directly from restaurants, hotels, and supermarkets — cutting out multiple layers of intermediaries and increasing farmer take-home margins by an average of 34%, according to the company's internal data covering 1,200 registered farm suppliers.</p>
+      <p>The company plans to use the funds to expand its engineering team from 8 to 35 staff and hire an additional 45 field operations coordinators across Cebu, Bohol, and Negros Oriental by the end of 2026. Office expansion is planned at the Cebu IT Park in Lahug. AgriLink is also in discussions with the Department of Agriculture for a potential government partnership that could extend the platform to subsidized farmers.</p>
+    `
+  },
+  {
+    id: 4,
+    category: "Environment",
+    time: "March 9, 2026 · 7 hours ago",
+    headline: "Cebu Mountain Reforestation Drive Plants 10,000 Native Trees This Weekend",
+    deck: "Over 800 volunteers from 14 barangays joined government rangers and NGO partners in a two-day reforestation effort across degraded slopes in Barangay Toong and Babag.",
+    author: "Joyish", beat: "Environment Reporter", avatar: "👩‍💼",
+    bg: "linear-gradient(135deg,#1a3a1a,#2d5a27)", emoji: "🌳",
+    tags: ["Environment","Reforestation","Cebu Mountains","Volunteers","DENR"],
+    body: `
+      <p>Under overcast skies that kept the heat manageable, a coalition of 812 volunteers fanned out across 14 hectares of degraded mountainside in Barangays Toong and Babag this past weekend. Working in relay shifts from 5 AM to 3 PM on both Saturday and Sunday, the group successfully planted 10,240 native tree seedlings — including molave, narra, and mahogany — along erosion-prone slopes that have been stripped by illegal logging over the past decade.</p>
+      <div class="modal-pull-quote">"We are giving back what was taken. Every tree planted today is a flood prevented ten years from now." — DENR-7 Regional Director Marites Apolinario</div>
+      <p>The initiative was organized jointly by the Department of Environment and Natural Resources Region 7, the Cebu City Environment and Natural Resources Office, and the non-profit group GreenRoots Visayas. Participating barangays provided volunteer crews, while corporate sponsors covered the cost of seedlings, tools, and meals for participants.</p>
+      <p>DENR officials noted that the reforested area sits directly above three water catchment zones that supply drinking water to Barangays Labangon, Basak Pardo, and Tisa. Restoring tree cover in the watershed is considered critical to ensuring water supply stability through the dry months of April and May.</p>
+    `
+  },
+  {
+    id: 5,
+    category: "Crime & Safety",
+    time: "March 9, 2026 · 6 hours ago",
+    headline: "New CCTV Network to Cover 200 Barangay Streets by Year-End",
+    deck: "The city's safety office signed a contract to deploy 1,500 cameras across high-risk zones, with live feeds monitored at a new command center around the clock.",
+    author: "Tiyo Undong", beat: "Crime & Safety Correspondent", avatar: "👨",
+    bg: "linear-gradient(135deg,#1e3a5f,#2d6a9f)", emoji: "🚓",
+    tags: ["Crime","Safety","CCTV","Barangay","Surveillance"],
+    body: `
+      <p>The Cebu City Public Safety Command Center signed a ₱180-million contract Monday with local technology firm SecureNet Philippines to install 1,500 high-definition CCTV cameras across 200 barangay streets identified as high-crime or high-accident zones. The cameras will feed live video to a new integrated command center on Escario Street, which will be staffed 24 hours a day, seven days a week by trained monitoring officers.</p>
+      <div class="modal-pull-quote">"Criminals will have nowhere to hide. Every corner, every alley — we will be watching." — City Mayor Harold Osmeña at the contract signing</div>
+      <p>The cameras will be equipped with artificial intelligence-powered motion detection, license plate recognition, and crowd density analysis capabilities. Footage will be retained for 90 days and can be accessed by law enforcement agencies upon proper authorization. Privacy advocates have asked the city to publish clear guidelines on data access and retention before the system goes live.</p>
+      <p>Installation is set to begin in April, with completion of the first 500 cameras in the highest-priority zones targeted for June. The remaining 1,000 cameras are expected to be operational before the end of December 2026. Barangay captains in pilot areas have been briefed and expressed strong support for the initiative.</p>
+    `
+  },
+  {
+    id: 6,
+    category: "Environment",
+    time: "March 9, 2026 · 8 hours ago",
+    headline: "Toxic Algae Bloom Closes Popular Beach — DOH Issues Health Warning",
+    deck: "Authorities cordoned off a 3km stretch of coastline after water samples revealed dangerous levels of harmful algae. Residents are urged to avoid contact with seawater.",
+    author: "Joyish", beat: "Environment Reporter", avatar: "👩‍💼",
+    bg: "linear-gradient(135deg,#2d5a27,#4a8c3f)", emoji: "🌿",
+    tags: ["Environment","Beach Closure","Algae Bloom","DOH","Public Health"],
+    body: `
+      <p>The Department of Health Region 7 issued an urgent public health advisory Sunday afternoon after water quality tests confirmed the presence of a harmful algal bloom covering approximately 3 kilometers of coastline in a popular beach area in the southern part of the city. The bloom, which produces toxins that can cause skin irritation, nausea, and in severe cases respiratory distress, was first reported by fishermen last Friday morning who noticed unusually discolored water.</p>
+      <div class="modal-pull-quote">"Do not swim, do not wade, and do not consume seafood harvested from the affected area until we give the all-clear." — DOH-7 Regional Director Dr. Jaime Bernadas</div>
+      <p>Environmental scientists from the University of San Carlos have been deployed to collect additional samples and determine the specific species of algae involved. Preliminary findings point to a bloom of Pyrodinium bahamense, a dinoflagellate species known to produce paralytic shellfish toxins. The Bureau of Fisheries and Aquatic Resources has placed a fishing ban within the affected zone, effective immediately.</p>
+      <p>Officials believe warm sea surface temperatures combined with elevated nutrient runoff from recent heavy rains created ideal conditions for the bloom. The DOH estimates the advisory may remain in effect for seven to fourteen days, depending on wind and current patterns. Updates will be issued every 48 hours on the DOH-7 official social media channels.</p>
+    `
+  },
+  {
+    id: 7,
+    category: "Health",
+    time: "March 9, 2026 · 10 hours ago",
+    headline: "Free Medical Missions This Weekend at 5 Public Schools Across the City",
+    deck: "Volunteer doctors and nurses will provide free consultations, vaccinations, and basic medicines to underserved communities. Registration opens at 6 AM on Saturday.",
+    author: "Dr. Marco Uyap", beat: "Health & Science Reporter", avatar: "👨‍⚕️",
+    bg: "linear-gradient(135deg,#5f2d2d,#9f4040)", emoji: "🏥",
+    tags: ["Health","Medical Mission","Free Services","Community","Vaccines"],
+    body: `
+      <p>A coalition of 47 volunteer doctors, 80 nurses, and 120 medical students from three Cebu universities will fan out to five public elementary schools this Saturday and Sunday to provide free medical services to residents in underserved communities. The medical mission — organized by the Cebu Medical Society's Community Health Committee — will offer general consultations, blood pressure and blood sugar screening, dental check-ups, deworming for children, and flu and COVID-19 vaccinations.</p>
+      <div class="modal-pull-quote">"Healthcare is not a privilege. Every person in every barangay deserves to see a doctor." — Dr. Remedios Lao, Committee Chairperson</div>
+      <p>The five host schools are: Pasil Elementary School, Lorega-San Miguel ES, Mambaling Central ES, Tejero ES, and Duljo-Fatima ES. Registration begins at 6 AM each day on a first-come, first-served basis, with a cap of 300 patients per school per day. Residents are advised to bring their PhilHealth ID or barangay health card if available, though these are not required.</p>
+      <p>Organizers are especially encouraging elderly residents and children under five to attend, as both groups are prioritized for additional screenings. Referral slips will be provided to patients who require follow-up care at partner hospitals. All medicines distributed during the mission are donated by pharmaceutical partners and are free of charge to recipients.</p>
+    `
+  },
+  {
+    id: 8,
+    category: "Education",
+    time: "March 8, 2026 · Yesterday",
+    headline: "University of Cebu Students Win Gold at National Robotics Championship",
+    deck: "A team of five engineering students beat 78 competing teams with an autonomous disaster-response robot that navigates rubble and delivers aid to trapped survivors.",
+    author: "Bealisong", beat: "Culture & Education Reporter", avatar: "👩‍🎤",
+    bg: "linear-gradient(135deg,#1a1a4e,#2e2e8f)", emoji: "🎓",
+    tags: ["Education","Robotics","Engineering","UC Cebu","National Championship"],
+    body: `
+      <p>Team Agila of the University of Cebu College of Engineering returned home to a heroes' welcome Saturday after claiming the Gold Medal at the 2026 National Robotics and Automation Championship held in Manila. The five-member team — composed of third and fourth year Mechanical and Computer Engineering students — edged out 78 teams from universities across the country with their entry, a fully autonomous disaster-response robot they named "Bantay."</p>
+      <div class="modal-pull-quote">"We built Bantay in four months on a budget of ₱35,000. We slept in the lab most weekends. It was worth every sleepless night." — Team captain Joshua Recamara, 22</div>
+      <p>Bantay is designed to navigate collapsed building environments, using a combination of LIDAR sensors, thermal imaging, and a custom-trained neural network to identify survivors in rubble. Once a survivor is located, the robot can deploy a small compartment containing water, a breathing mask, and a radio beacon to establish communication while rescue personnel are dispatched.</p>
+      <p>The robot's thermal imaging system proved especially impressive during the judging panel's simulation exercise, successfully locating three "survivors" hidden beneath debris within 4 minutes and 22 seconds — the fastest time recorded in the competition. The team plans to submit Bantay to the Office of Civil Defense for further development as a genuine emergency response tool. UC President Atty. Augusto Go announced a full scholarship and research grant for all five team members.</p>
+    `
+  },
+  {
+    id: 9,
+    category: "Infrastructure",
+    time: "March 8, 2026 · Yesterday",
+    headline: "P1.2 Billion Bridge Project to Finally Begin After 4-Year Delay",
+    deck: "Ground-breaking is set for April 15 after years of budget disputes. The bridge will connect two key districts, cutting travel time from 45 minutes to under 10.",
+    author: "Ace", beat: "Infrastructure Reporter", avatar: "👨‍🏫",
+    bg: "linear-gradient(135deg,#4e3a1a,#8f6a2e)", emoji: "🏗️",
+    tags: ["Infrastructure","Bridge","Construction","Cebu City","DPWH"],
+    body: `
+      <p>After four years of budget impasses, contractor disputes, and environmental review processes, the Department of Public Works and Highways Cebu City District Engineering Office confirmed Sunday that ground-breaking ceremonies for the long-awaited Bulacao-Inayawan Bridge will proceed on April 15. The ₱1.2-billion project will construct a 420-meter, four-lane bridge over the Bulacao River, directly connecting the commercial centers of Talisay with the southwestern districts of Cebu City.</p>
+      <div class="modal-pull-quote">"This bridge was promised in 2019. The people of both sides have waited long enough. Construction begins in April — no more delays." — DPWH Secretary Romulo Alpay, in a statement</div>
+      <p>When complete, the bridge is expected to reduce travel time between the two districts from a current average of 45 minutes during peak hours to under 10 minutes. It will eliminate the need for thousands of daily commuters to traverse the heavily congested junction at the South Road Properties interchange, providing a direct arterial route that traffic engineers have called "the missing link" in the city's southern road network.</p>
+      <p>The contract was awarded to Bulwark Construction and Development Corporation after a competitive bidding process that concluded in January. The project timeline is set at 36 months, with completion targeted for April 2029. DPWH officials stated that a 15% performance bond has been posted by the contractor and that milestone-based payment tranches are designed to ensure accountability throughout construction.</p>
+    `
+  },
+  {
+    id: 10,
+    category: "Culture",
+    time: "March 7, 2026 · 2 days ago",
+    headline: "Sinulog Festival Pre-Events Announced — Street Dancing Starts Early This Year",
+    deck: "Organizers have moved the pre-festival street performances three weeks earlier, hoping to attract more regional participants and give visitors a longer window to enjoy festivities.",
+    author: "Bealisong", beat: "Culture & Arts Reporter", avatar: "👩‍🎤",
+    bg: "linear-gradient(135deg,#2d1f4e,#5a3d8f)", emoji: "🎭",
+    tags: ["Sinulog","Culture","Festival","Cebu","Street Dancing"],
+    body: `
+      <p>The Sinulog Foundation Inc. announced Friday that this year's pre-festival events will begin on December 15 — three weeks earlier than in previous years — as organizers look to extend the celebration window and accommodate the growing number of regional and international participants. The grand parade and street dancing competition will still be held on the third Sunday of January, January 18, 2027, but the extended run-up period will include cultural exhibitions, food festivals, and nightly shows at the South Road Properties grounds.</p>
+      <div class="modal-pull-quote">"Sinulog is not just one day. It is a season. We want the whole world to feel that." — Sinulog Foundation Executive Director Rosario Neri</div>
+      <p>This year's festival is expected to draw a record 2.5 million visitors based on hotel booking projections already released by the Cebu Chamber of Commerce and Industry. The Department of Tourism has allocated an additional ₱80 million for international marketing campaigns targeting visitors from South Korea, Japan, the United States, and Australia — all markets that have shown rising interest in the festival following viral social media coverage in 2025.</p>
+      <p>New this year is a dedicated "Sinulog Creative Village" at the Cebu Business Park, featuring booths from over 200 local artisans, food producers, and cultural groups representing all provinces of the Visayas. Registration for contingent participation is now open at the Sinulog Foundation office on General Maxilom Avenue. Deadline for contingent registration is October 31.</p>
+    `
+  },
+  {
+    id: 11,
+    category: "Opinion",
+    time: "March 9, 2026 · Editor's Column",
+    headline: "Local Journalism Is Transforming — Will Our Communities Rise to Meet It?",
+    deck: "As national media consolidates and algorithms replace reporters, the void in city halls, school boards, and community centers grows wider. MareVoice exists to fill that gap.",
+    author: "Dante Mercado", beat: "Editor-in-Chief, MareVoice", avatar: "✒️",
+    bg: "linear-gradient(135deg,#0e0e0e,#2a2a2a)", emoji: "📰",
+    tags: ["Opinion","Local Journalism","Editorial","Community","Media"],
+    body: `
+      <p>There is a meeting happening right now in a barangay hall somewhere in this city. Forty residents have gathered to discuss a rezoning proposal that could displace a dozen families. A barangay captain is reading a resolution that nobody outside that room will ever hear about — because there is no reporter present to cover it. No camera. No microphone. No record.</p>
+      <div class="modal-pull-quote">"Local journalism isn't dying — it's transforming. The question is whether our communities will invest in the reporters who know their streets by name."</div>
+      <p>This is the crisis of local news that we rarely talk about in the abstract terms of "media consolidation" or "digital disruption." We talk about it in the specific terms of silence. The silence after a road project disappears from the budget. The silence when a school's repair funds are redirected. The silence that allows small injustices to compound into large ones because no one is watching.</p>
+      <p>MareVoice was built on a single belief: that a community without local journalism is a community that cannot govern itself. We are not a tech platform. We are not a content aggregator. We are reporters who attend every meeting, read every resolution, and knock on every door. We will make mistakes. We will be imperfect. But we will be present — and presence, in journalism, is everything.</p>
+      <p>To our readers: your subscription, your tips, your corrections, and your trust are what make this work possible. To our critics: we welcome your scrutiny. A press that cannot be challenged is not a free press. And to the communities we serve: we are here, we are watching, and we are yours.</p>
+    `
+  },
+  {
+    id: 12,
+    category: "Analysis",
+    time: "March 9, 2026 · Today",
+    headline: "The Transport Vote: What It Really Means for the Urban Poor",
+    deck: "Behind the numbers of the council vote lies a deeper story about who benefits and who is left scrambling. A data-driven look at route changes and income inequality.",
+    author: "Prof. Elena Cruz", beat: "Urban Studies, University of San Carlos", avatar: "👩‍🏫",
+    bg: "linear-gradient(135deg,#2a1a1a,#5a2020)", emoji: "📊",
+    tags: ["Analysis","Transport","Urban Poor","Inequality","City Policy"],
+    body: `
+      <p>When the Cebu City Council voted 8–4 to overhaul public transport routes Thursday evening, the debate in the session hall centered on traffic flow, congestion metrics, and economic productivity. What was notably absent from the discussion was any serious engagement with who bears the cost when routes change — specifically, the approximately 18,000 daily commuters in the lowest income decile who have organized their entire lives around the existing jeepney network.</p>
+      <div class="modal-pull-quote">"Route consolidation always produces winners and losers. The question is: who designed the process, and whose losses were considered acceptable?"</div>
+      <p>Data from the Cebu City Planning and Development Office's 2024 Household Travel Survey shows that 67% of commuters who use the Colon corridor are traveling to and from work, with average daily commute costs already consuming 18% of household income for the bottom two income quintiles. When routes are consolidated and loading zones moved, that figure typically rises — not because fares increase, but because the number of transfers required increases, and every transfer costs time and money.</p>
+      <p>The resolution passed Thursday includes no provisions for a transition assistance program, no subsidy mechanism for low-income commuters, and no formal impact assessment conducted in consultation with affected communities. The 30-day implementation window provides almost no time for the most vulnerable commuters — who often lack smartphones and internet access — to adjust their routines before the changes take effect.</p>
+      <p>None of this means the rerouting is wrong. The case for reducing Colon Street congestion is real. But good policy requires honestly accounting for who absorbs its costs. The council's 8–4 vote was a beginning, not an end. The harder work — ensuring the benefits of a less congested city are shared equitably — still lies ahead.</p>
+    `
+  },
+  {
+    id: 13,
+    category: "Community Voice",
+    time: "March 8, 2026 · Yesterday",
+    headline: "Open Letter: Our Barangay Deserves More Than Seasonal Attention",
+    deck: "A resident writes about infrastructure that crumbles between election seasons — and why local accountability journalism is the community's best defense.",
+    author: "Nena Bautista", beat: "Resident, Barangay Tejero", avatar: "👵",
+    bg: "linear-gradient(135deg,#1a2a1a,#2a4a2a)", emoji: "✉️",
+    tags: ["Community","Open Letter","Infrastructure","Barangay","Accountability"],
+    body: `
+      <p>I have lived in Barangay Tejero for 34 years. I raised four children here. I watched the canal behind our street get built in 1998, and I have watched it get clogged with garbage every year since — cleaned only when the rains get heavy enough to flood the roads and make the news. The moment the cameras leave, the cleaning stops. This has been the rhythm of my community for three decades.</p>
+      <div class="modal-pull-quote">"We are not asking for miracles. We are asking for the things that were promised to us on every ballot in every election since I was young enough to vote."</div>
+      <p>I am writing this letter because I read MareVoice every morning, and I have noticed that when things get reported here, they get fixed faster. The pothole on Tejero Street 2 that sat unfilled for eight months was repaired five days after your reporter wrote about it. The broken streetlight near the elementary school — same thing. Two weeks after the story, it was fixed. I do not think this is a coincidence.</p>
+      <p>What I am asking, through this letter, is simple. I am asking our barangay officials and city representatives to remember that Tejero exists not just during campaign season, not just when it floods badly enough to reach the news. I am asking them to walk these streets in July when there are no cameras. To check the drainage in September before the rains come. To fix the road on Lagtang Extension that has been broken since the last typhoon.</p>
+      <p>And I am asking MareVoice to keep covering us. Not because we want attention — we are humble people. But because we have learned that attention, when directed at the right things, is how things get done. We deserve to be seen, not just when we are suffering, but consistently, as a community that deserves care. That is all we have ever wanted.</p>
+    `
+  }
+];
+
+// ═══════════════════════════════════════════════════
+//  MODAL LOGIC
+// ═══════════════════════════════════════════════════
+const overlay  = document.getElementById('articleModal');
+const closeBtn = document.getElementById('modalClose');
+
+function openArticle(id) {
+  const a = ARTICLES.find(x => x.id === id);
+  if (!a) return;
+
+  // Banner
+  const banner = document.getElementById('mBanner');
+  banner.style.background = a.bg;
+  banner.innerHTML = `<span style="position:relative;z-index:1;font-size:7rem;">${a.emoji}</span><div class="modal-banner-overlay"></div>`;
+
+  // Meta
+  document.getElementById('mCat').textContent   = a.category;
+  document.getElementById('mTime').textContent  = a.time;
+  document.getElementById('mHeadline').textContent = a.headline;
+  document.getElementById('mDeck').textContent  = a.deck;
+  document.getElementById('mAvatar').textContent = a.avatar;
+  document.getElementById('mAuthor').textContent = a.author;
+  document.getElementById('mBeat').textContent  = a.beat;
+
+  // Body
+  document.getElementById('mBody').innerHTML = a.body;
+
+  // Tags
+  document.getElementById('mTags').innerHTML =
+    a.tags.map(t => `<span class="modal-tag">${t}</span>`).join('');
+
+  // Related (3 random others)
+  const others = ARTICLES.filter(x => x.id !== id)
+    .sort(() => Math.random() - .5).slice(0, 3);
+  document.getElementById('mRelated').innerHTML = others.map(o => `
+    <div class="related-item" data-id="${o.id}">
+      <div class="related-cat">${o.category}</div>
+      <div class="related-title">${o.headline}</div>
+    </div>`).join('');
+
+  // Open
+  overlay.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  overlay.scrollTop = 0;
+}
+
+function closeModal() {
+  overlay.classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+// Click any .clickable element
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-id]');
+  if (el && !e.target.closest('.modal')) {
+    openArticle(parseInt(el.dataset.id));
+  }
+  // Related article click
+  if (e.target.closest('.related-item')) {
+    const rid = parseInt(e.target.closest('.related-item').dataset.id);
+    overlay.scrollTop = 0;
+    openArticle(rid);
+  }
+});
+
+// Close
+closeBtn.addEventListener('click', closeModal);
+overlay.addEventListener('click', e => { if (e.target === overlay) closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+// ═══════════════════════════════════════════════════
+//  CURSOR
+// ═══════════════════════════════════════════════════
+const cursor = document.getElementById('cursor');
+document.addEventListener('mousemove', e => {
+  cursor.style.left = e.clientX + 'px';
+  cursor.style.top  = e.clientY + 'px';
+});
+document.querySelectorAll('a, button, .clickable, .reporter-card, .related-item, .news-card, .side-story').forEach(el => {
+  el.addEventListener('mouseenter', () => cursor.classList.add('big'));
+  el.addEventListener('mouseleave', () => cursor.classList.remove('big'));
+});
+
+// ═══════════════════════════════════════════════════
+//  SCROLL REVEAL
+// ═══════════════════════════════════════════════════
+const revealObs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => revealObs.observe(el));
+
+// LIVE DATE
+const d = new Date();
+document.getElementById('today-date').textContent =
+  d.toLocaleDateString('en-US', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+
+// ═══════════════════════════════════════════════════
+//  TIP FORM VALIDATION
+// ═══════════════════════════════════════════════════
+const tipFields = [
+  { id: 'tipName',     errId: 'tipName-err',     check: v => v.trim().length > 0 },
+  { id: 'tipContact',  errId: 'tipContact-err',  check: v => v.trim().length > 0 },
+  { id: 'tipCategory', errId: 'tipCategory-err', check: v => v !== '' },
+  { id: 'tipLocation', errId: 'tipLocation-err', check: v => v.trim().length > 0 },
+  { id: 'tipBody',     errId: 'tipBody-err',     check: v => v.trim().length >= 20 },
+];
+
+// Live clear errors as user types / selects
+tipFields.forEach(({ id, errId }) => {
+  const el  = document.getElementById(id);
+  const err = document.getElementById(errId);
+  if (!el || !err) return;
+  const events = el.tagName === 'SELECT' ? ['change'] : ['input', 'blur'];
+  events.forEach(evt => {
+    el.addEventListener(evt, () => {
+      const field = tipFields.find(f => f.id === id);
+      if (field.check(el.value)) {
+        el.classList.remove('invalid');
+        el.classList.add('valid');
+        err.classList.remove('show');
+      }
+    });
+  });
+});
+
+document.getElementById('submitTipBtn').addEventListener('click', () => {
+  let hasError = false;
+  const banner = document.getElementById('tipBanner');
+
+  // Validate each field
+  tipFields.forEach(({ id, errId, check }) => {
+    const el  = document.getElementById(id);
+    const err = document.getElementById(errId);
+    if (!check(el.value)) {
+      el.classList.add('invalid');
+      el.classList.remove('valid');
+      // Re-trigger shake
+      err.classList.remove('show');
+      void err.offsetWidth;
+      err.classList.add('show');
+      hasError = true;
+    } else {
+      el.classList.remove('invalid');
+      el.classList.add('valid');
+      err.classList.remove('show');
+    }
+  });
+
+  if (hasError) {
+    // Show top error banner
+    banner.classList.remove('show');
+    void banner.offsetWidth;
+    banner.classList.add('show');
+    // Scroll to first invalid field
+    const firstInvalid = document.querySelector('#tipForm .invalid');
+    if (firstInvalid) firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+
+  // ✅ All valid — success
+  banner.classList.remove('show');
+  const toast = document.getElementById('tipToast');
+  toast.classList.remove('show');
+  void toast.offsetWidth;
+  toast.classList.add('show');
+
+  // Reset all fields
+  tipFields.forEach(({ id }) => {
+    const el = document.getElementById(id);
+    el.value = el.tagName === 'SELECT' ? '' : '';
+    el.classList.remove('valid', 'invalid');
+  });
+
+  toast.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  setTimeout(() => toast.classList.remove('show'), 7000);
+});
+</script>
+</body>
+</html>
